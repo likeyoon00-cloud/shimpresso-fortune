@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>쉼프레소 티하우스 — 오늘의 운세</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: #F4F1EB;
+    color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 3rem;
+  }
+
+  .page { width: 100%; max-width: 480px; }
+
+  .header { text-align: center; margin-bottom: 1.75rem; }
+  .brand { font-size: 12px; letter-spacing: 2px; color: #2D5A4A; font-weight: 600; text-transform: uppercase; margin-bottom: 8px; }
+  .header h1 { font-size: 26px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .header p { font-size: 14px; color: #888; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid #E5DFD4;
+  }
+
+  .field-label {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+    display: block;
+    font-weight: 500;
+  }
+
+  .field-single { margin-bottom: 1rem; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+
+  input[type="date"], input[type="time"], select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #FAFAF8;
+    color: #1a1a1a;
+    outline: none;
+  }
+  input[type="date"]:focus, input[type="time"]:focus, select:focus {
+    border-color: #2D5A4A;
+  }
+
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    background: #2D5A4A;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: -0.3px;
+    margin-top: 4px;
+  }
+  .btn-main:active { opacity: 0.85; transform: scale(0.99); }
+
+  .result-area { display: none; }
+
+  .fortune-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid #E5DFD4;
+  }
+
+  .fortune-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .fortune-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #EAF2EE;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .fortune-title-text { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+  .fortune-meta { font-size: 12px; color: #999; margin-top: 3px; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .stat-box {
+    text-align: center;
+    background: #FAFAF8;
+    border: 1px solid #E5DFD4;
+    border-radius: 10px;
+    padding: 10px 8px;
+  }
+  .stat-label { font-size: 11px; color: #999; margin-bottom: 4px; }
+  .stat-stars { font-size: 13px; color: #C5832A; letter-spacing: 1px; }
+
+  .fortune-text {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.8;
+    padding: 14px;
+    background: #F4F1EB;
+    border-radius: 10px;
+  }
+
+  .divider { border-top: 1px solid #E5DFD4; margin: 1.25rem 0 1rem; }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #2D5A4A;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .menu-item {
+    background: #FAFAF8;
+    border: 1px solid #E5DFD4;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .menu-item.highlight {
+    background: #EAF2EE;
+    border-color: #2D5A4A;
+  }
+  .menu-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .menu-item.highlight .menu-name { color: #2D5A4A; }
+  .menu-price { font-size: 13px; color: #999; margin-top: 3px; }
+  .menu-item.highlight .menu-price { color: #4A8A70; }
+  .menu-cat { font-size: 10px; color: #aaa; margin-top: 2px; }
+  .menu-item.highlight .menu-cat { color: #6AAA8A; }
+  .menu-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #2D5A4A;
+    background: #fff;
+    border: 1px solid #2D5A4A;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #888;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .reset-btn:hover { background: #f5f5f0; }
+
+  /* 전체 메뉴판 */
+  .full-menu-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #E5DFD4;
+    margin-top: 1rem;
+  }
+
+  .menu-col-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #2D5A4A;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #E5DFD4;
+  }
+  .menu-col-title:first-child { margin-top: 0; }
+
+  .menu-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid #F0EBE0;
+    font-size: 14px;
+    color: #333;
+  }
+  .menu-row:last-child { border-bottom: none; }
+  .menu-row .kr { font-weight: 500; }
+  .menu-row .en { font-size: 11px; color: #aaa; margin-top: 1px; }
+  .menu-row .price { font-size: 13px; color: #555; flex-shrink: 0; margin-left: 8px; }
+  .menu-row-left { display: flex; flex-direction: column; }
+
+  .add-on-row {
+    font-size: 12px;
+    color: #999;
+    padding: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div class="brand">Shimpresso Tea House</div>
+    <h1>✨ 오늘의 운세</h1>
+    <p>생년월일과 태어난 시간을 입력해 주세요</p>
+  </div>
+
+  <div id="input-section">
+    <div class="card">
+      <div class="field-single">
+        <span class="field-label">생년월일</span>
+        <input type="date" id="birthdate" min="1930-01-01" max="2010-12-31" />
+      </div>
+      <div class="field-row">
+        <div>
+          <span class="field-label">태어난 시간</span>
+          <input type="time" id="birthtime" />
+        </div>
+        <div>
+          <span class="field-label">시간 모름</span>
+          <select id="time-unknown" onchange="toggleTime(this)">
+            <option value="no">알아요</option>
+            <option value="yes">모르겠어요</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-main" onclick="getFortune()">운세 보기 ✨</button>
+    </div>
+
+    <!-- 전체 메뉴판 -->
+    <div class="full-menu-card">
+      <div class="menu-col-title">음료 Drink</div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">에스프레소</span><span class="en">Espresso</span></div><span class="price">2.0</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">아메리카노</span><span class="en">Americano</span></div><span class="price">2.8</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">카페 라떼</span><span class="en">Cafe Latte</span></div><span class="price">3.5</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">복숭아 아이스티</span><span class="en">Peach Iced Tea</span></div><span class="price">3.8</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">제천 오미자 에이드</span><span class="en">Jecheon five-flavor berry Ade</span></div><span class="price">5.0</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">초당 옥수수 라떼</span><span class="en">Sweet Corn Latte</span></div><span class="price">5.8</span></div>
+
+      <div class="menu-col-title">시그니처 Signature</div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">하동 잭살차</span><span class="en">Hadong Tender Leaf Green Tea</span></div><span class="price">4.3</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">제천 황기차 <span style="font-size:11px;color:#aaa;">(샷추가 +0.5)</span></span><span class="en">Jecheon Astragalus Tea</span></div><span class="price">4.3</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">하동 말차 라떼</span><span class="en">Hadong Matcha Latte</span></div><span class="price">6.2</span></div>
+
+      <div class="menu-col-title">계절 메뉴 Season</div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">해남 고구마 라떼</span><span class="en">Haenam Sweet Potato Latte</span></div><span class="price">6.8</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">레몬 쌀크림 라떼 (ICE)</span><span class="en">Lemon Rice Cream Latte</span></div><span class="price">6.8</span></div>
+
+      <div class="menu-col-title">차 Tea</div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">제천 오미자차</span><span class="en">Jecheon five-flavor berry Tea</span></div><span class="price">4.3</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">하동 녹차</span><span class="en">Hadong Green Tea</span></div><span class="price">4.3</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">지리산 국화차</span><span class="en">Jirisan Chrysanthemum Tea</span></div><span class="price">4.3</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">공주 율피차</span><span class="en">Gongju Chestnut Shell Tea</span></div><span class="price">4.1</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">제주 진피차</span><span class="en">Jeju Citrus Peel Tea</span></div><span class="price">4.1</span></div>
+
+      <div class="menu-col-title">결들임 Dessert</div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">티케이크</span><span class="en">Tea Cake</span></div><span class="price">5.0</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">찹쌀떡</span><span class="en">Glutinous rice cake</span></div><span class="price">3.9</span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">두바이 초코</span><span class="en">Dubai Choco</span></div><span class="price"></span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">딸기 크림</span><span class="en">Strawberry Cream</span></div><span class="price"></span></div>
+      <div class="menu-row"><div class="menu-row-left"><span class="kr">흑임자</span><span class="en">Black Sesame Seeds</span></div><span class="price"></span></div>
+      <div style="margin-top:8px">
+        <div class="add-on-row">샷추가 +0.5 · 사이즈업 +0.7 · 바닐라 시럽 +0.5</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-area" id="result-area">
+    <div class="fortune-card">
+      <div class="fortune-header">
+        <div class="fortune-icon" id="result-icon">⭐</div>
+        <div>
+          <div class="fortune-title-text" id="result-title">오늘의 운세</div>
+          <div class="fortune-meta" id="result-meta"></div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-label">전체운</div><div class="stat-stars" id="stat-overall"></div></div>
+        <div class="stat-box"><div class="stat-label">금전운</div><div class="stat-stars" id="stat-money"></div></div>
+        <div class="stat-box"><div class="stat-label">애정운</div><div class="stat-stars" id="stat-love"></div></div>
+      </div>
+
+      <div class="fortune-text" id="fortune-text"></div>
+
+      <div class="divider"></div>
+      <div class="section-label">오늘 당신에게 어울리는 메뉴</div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </div>
+
+    <button class="reset-btn" onclick="reset()">↩ 다시 보기</button>
+  </div>
+</div>
+
+<script>
+const FORTUNES = [
+  {
+    icon: "🌟", title: "빛나는 하루",
+    texts: [
+      "오늘은 무엇이든 시작하기 좋은 날입니다. 오랫동안 미뤄왔던 일을 실천에 옮겨보세요. 주변 사람과의 따뜻한 대화가 뜻밖의 기회로 이어질 수 있습니다.",
+      "활기찬 에너지가 넘치는 날입니다. 새로운 만남에서 좋은 인연이 생길 수 있어요. 자신을 믿고 앞으로 나아가세요.",
+    ],
+    overall: 5, money: 4, love: 5, cat: "drink"
+  },
+  {
+    icon: "🌿", title: "고요한 하루",
+    texts: [
+      "오늘은 마음을 가다듬고 내면을 들여다보는 날입니다. 무리하게 서두르기보다 천천히 집중하는 것이 더 큰 성과로 이어집니다. 잠시 여유를 가지며 재충전해 보세요.",
+      "조용한 가운데 좋은 아이디어가 떠오를 수 있는 날입니다. 혼자만의 시간이 큰 힘이 됩니다.",
+    ],
+    overall: 3, money: 3, love: 3, cat: "tea"
+  },
+  {
+    icon: "🔥", title: "열정의 하루",
+    texts: [
+      "강한 의지와 집중력이 발휘되는 날입니다. 오랜 목표를 향해 힘차게 달려보세요. 주변의 작은 칭찬이 더 큰 자신감으로 돌아옵니다.",
+      "추진력이 높아지는 날입니다. 결정을 내리기 어려웠던 일이 오늘은 자연스럽게 풀릴 수 있습니다.",
+    ],
+    overall: 5, money: 5, love: 4, cat: "signature"
+  },
+  {
+    icon: "🌙", title: "신중한 하루",
+    texts: [
+      "오늘은 말과 행동을 신중하게 하는 것이 좋습니다. 서두르면 작은 실수가 생길 수 있으니 꼼꼼하게 확인하는 습관을 지키세요.",
+      "감정 기복이 있을 수 있는 날입니다. 자신의 페이스를 유지하며 침착하게 행동하면 좋은 결과가 따릅니다.",
+    ],
+    overall: 3, money: 2, love: 4, cat: "tea"
+  },
+  {
+    icon: "🌈", title: "행운의 하루",
+    texts: [
+      "예상치 못한 좋은 소식이 찾아올 수 있는 날입니다. 작은 변화에 열린 마음을 가지세요. 긍정적인 에너지가 주변으로 전해지는 날입니다.",
+      "뜻밖의 행운이 따르는 날입니다. 평소에 관심 있던 것에 도전해보세요.",
+    ],
+    overall: 4, money: 5, love: 4, cat: "season"
+  },
+];
+
+const MENUS = {
+  drink: [
+    { name: "아메리카노", price: "2,800원", cat: "음료" },
+    { name: "카페 라떼", price: "3,500원", cat: "음료" },
+    { name: "복숭아 아이스티", price: "3,800원", cat: "음료" },
+    { name: "제천 오미자 에이드", price: "5,000원", cat: "음료" },
+    { name: "초당 옥수수 라떼", price: "5,800원", cat: "음료" },
+  ],
+  signature: [
+    { name: "하동 잭살차", price: "4,300원", cat: "시그니처" },
+    { name: "제천 황기차", price: "4,300원", cat: "시그니처" },
+    { name: "하동 말차 라떼", price: "6,200원", cat: "시그니처" },
+  ],
+  tea: [
+    { name: "제천 오미자차", price: "4,300원", cat: "차" },
+    { name: "하동 녹차", price: "4,300원", cat: "차" },
+    { name: "지리산 국화차", price: "4,300원", cat: "차" },
+    { name: "공주 율피차", price: "4,100원", cat: "차" },
+    { name: "제주 진피차", price: "4,100원", cat: "차" },
+  ],
+  season: [
+    { name: "해남 고구마 라떼", price: "6,800원", cat: "계절 메뉴" },
+    { name: "레몬 쌀크림 라떼", price: "6,800원", cat: "계절 메뉴" },
+  ],
+};
+
+const ALL_MENUS = Object.values(MENUS).flat();
+
+function stars(n) {
+  return "★".repeat(n) + "☆".repeat(5 - n);
+}
+
+function toggleTime(sel) {
+  const t = document.getElementById("birthtime");
+  t.disabled = sel.value === "yes";
+  t.style.opacity = sel.value === "yes" ? "0.4" : "1";
+}
+
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+}
+
+function getFortune() {
+  const bd = document.getElementById("birthdate").value;
+  const bt = document.getElementById("birthtime").value;
+  const unk = document.getElementById("time-unknown").value;
+
+  if (!bd) { alert("생년월일을 입력해 주세요."); return; }
+
+  const d = new Date(bd);
+  const month = d.getMonth();
+  const day = d.getDate();
+  const hour = unk === "yes" ? 12 : (bt ? parseInt(bt.split(":")[0]) : 12);
+  const today = new Date().getDate();
+
+  const idx = (month * 7 + day * 3 + hour + today) % FORTUNES.length;
+  const f = FORTUNES[idx];
+  const textIdx = (day + hour) % f.texts.length;
+
+  document.getElementById("result-icon").textContent = f.icon;
+  document.getElementById("result-title").textContent = f.title;
+  document.getElementById("result-meta").textContent =
+    unk === "yes" ? bd + "생" : `${bd} ${bt || ""}`;
+
+  document.getElementById("stat-overall").textContent = stars(f.overall);
+  document.getElementById("stat-money").textContent = stars(f.money);
+  document.getElementById("stat-love").textContent = stars(f.love);
+  document.getElementById("fortune-text").textContent = f.texts[textIdx];
+
+  // 카테고리에 맞는 메뉴 1개 + 나머지 3개
+  const seed = month * 100 + day + hour + today;
+  const rand = seededRandom(seed);
+
+  const catMenus = MENUS[f.cat] || ALL_MENUS;
+  const topPick = catMenus[Math.floor(rand() * catMenus.length)];
+
+  const others = ALL_MENUS.filter(m => m.name !== topPick.name);
+  const shuffled = others.sort(() => rand() - 0.5).slice(0, 3);
+
+  const show = [topPick, ...shuffled];
+
+  const grid = document.getElementById("menu-grid");
+  grid.innerHTML = "";
+  show.forEach((m, i) => {
+    const hl = i === 0;
+    const div = document.createElement("div");
+    div.className = "menu-item" + (hl ? " highlight" : "");
+    div.innerHTML = `
+      <div class="menu-cat">${m.cat}</div>
+      <div class="menu-name">${m.name}</div>
+      <div class="menu-price">${m.price}</div>
+      ${hl ? '<span class="menu-badge">오늘의 추천 ✨</span>' : ""}
+    `;
+    grid.appendChild(div);
+  });
+
+  document.getElementById("input-section").style.display = "none";
+  document.getElementById("result-area").style.display = "block";
+}
+
+function reset() {
+  document.getElementById("input-section").style.display = "block";
+  document.getElementById("result-area").style.display = "none";
+  document.getElementById("birthdate").value = "";
+  document.getElementById("birthtime").value = "";
+  document.getElementById("time-unknown").value = "no";
+  toggleTime({ value: "no" });
+}
+</script>
+</body>
+</html>
